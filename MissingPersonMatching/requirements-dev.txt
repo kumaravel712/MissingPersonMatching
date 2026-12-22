@@ -1,0 +1,5 @@
+-r requirements-backend.txt
+pytest==8.3.4
+httpx==0.28.1
+-r requirements-frontend.txt
+pyyaml==6.0.2

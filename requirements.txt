@@ -1,0 +1,3 @@
+# Convenience file for running everything locally WITHOUT Docker (Docker uses the two split files).
+-r requirements-backend.txt
+-r requirements-frontend.txt

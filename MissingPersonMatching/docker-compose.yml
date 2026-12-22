@@ -1,0 +1,57 @@
+# Start:  docker compose up --build        Stop (keeps data):  docker compose down
+# Reset everything INCLUDING data:  docker compose down -v
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in your .env file (see .env.example)}
+      APP_ENV: ${APP_ENV:-production}
+      DATABASE_URL: sqlite:////app/data/app.db
+      UPLOAD_DIR: /app/uploads
+      MODEL_DIR: /app/models
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      DEFAULT_REVIEW_THRESHOLD: ${DEFAULT_REVIEW_THRESHOLD:-0.363}
+      SEARCH_RETENTION_DAYS: ${SEARCH_RETENTION_DAYS:-30}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-5}
+      ALLOW_UNVERIFIED_MODELS: ${ALLOW_UNVERIFIED_MODELS:-false}
+    volumes:
+      - mpm_data:/app/data
+      - mpm_uploads:/app/uploads
+      - mpm_models:/app/models
+    ports:
+      - "127.0.0.1:8000:8000"   # API + Swagger docs, reachable only from this computer
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    environment:
+      API_URL: http://backend:8000   # service name = hostname on the Compose network
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8501:8501"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8501/_stcore/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  mpm_data:
+  mpm_uploads:
+  mpm_models:
