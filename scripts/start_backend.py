@@ -16,4 +16,4 @@ if __name__ == "__main__":
             download_models.fetch(name, info, allow)
     except Exception as exc:  # the API must still start; search will report "models unavailable"
         print(f"Model download skipped: {exc}")
-    uvicorn.run("backend.main:app", host="0.0.0.0", port=8000)
+    uvicorn.run("backend.main:app", host="0.0.0.0", port=int(os.environ.get("PORT", "8000")))
